@@ -25,6 +25,10 @@
     "withGlobalTauri": true
   },
   "bundle": {
-    "active": true
+    "active": true,
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
   }
 }
