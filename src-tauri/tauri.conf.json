@@ -25,6 +25,6 @@
     "withGlobalTauri": true
   },
   "bundle": {
-    "active": false
+    "active": true
   }
 }
