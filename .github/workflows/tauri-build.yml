@@ -17,6 +17,9 @@ jobs:
         os: [windows-latest, macos-latest]
 
     runs-on: ${{ matrix.os }}
+    env:
+      CARGO_TERM_COLOR: always
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
 
     steps:
       - name: Checkout
@@ -29,6 +32,24 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+
+      - name: Generate macOS .icns icon
+        if: matrix.os == 'macos-latest'
+        working-directory: src-tauri
+        shell: bash
+        run: |
+          mkdir -p icons/icon.iconset
+          sips -z 16 16     icons/icon.png --out icons/icon.iconset/icon_16x16.png
+          sips -z 32 32     icons/icon.png --out icons/icon.iconset/icon_16x16@2x.png
+          sips -z 32 32     icons/icon.png --out icons/icon.iconset/icon_32x32.png
+          sips -z 64 64     icons/icon.png --out icons/icon.iconset/icon_32x32@2x.png
+          sips -z 128 128   icons/icon.png --out icons/icon.iconset/icon_128x128.png
+          sips -z 256 256   icons/icon.png --out icons/icon.iconset/icon_128x128@2x.png
+          sips -z 256 256   icons/icon.png --out icons/icon.iconset/icon_256x256.png
+          sips -z 512 512   icons/icon.png --out icons/icon.iconset/icon_256x256@2x.png
+          sips -z 512 512   icons/icon.png --out icons/icon.iconset/icon_512x512.png
+          cp icons/icon.png icons/icon.iconset/icon_512x512@2x.png
+          iconutil -c icns icons/icon.iconset -o icons/icon.icns
 
       - name: Install Tauri CLI
         working-directory: src-tauri
@@ -56,4 +77,5 @@ jobs:
           path: |
             src-tauri/target/release/bundle/**/*.dmg
             src-tauri/target/release/bundle/**/*.app.tar.gz
+            src-tauri/target/release/bundle/**/*.app
           if-no-files-found: error
